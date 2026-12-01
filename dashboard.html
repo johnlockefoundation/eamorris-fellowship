@@ -85,6 +85,7 @@
           <select id="fellowLocation" class="select"><option value="">All locations</option></select>
         </div>
 
+        <details class="job-card" style="margin:0 0 20px"><summary style="cursor:pointer;font-weight:700">Submit or update your profile</summary><form id="profileSubmission" style="display:grid;gap:12px;margin-top:16px"><div class="field"><label for="pfName">Full name</label><input style="width:100%" id="pfName" name="Full name" type="text" required></div><div class="field"><label for="pfYear">Cohort year</label><input style="width:100%" id="pfYear" name="Cohort year" type="number" required></div><div class="field"><label for="pfIndustry">Industry</label><select class="select" id="pfIndustry" name="Industry"><option value="">Select industry</option><option>Business</option><option>Education</option><option>Finance</option><option>Government</option><option>Healthcare</option><option>Law</option><option>Nonprofit</option><option>Technology</option><option>Other</option></select></div><div class="field"><label for="pfLocation">Location</label><input style="width:100%" id="pfLocation" name="Location" type="text" ></div><div class="field"><label for="pfEducation">Education</label><input style="width:100%" id="pfEducation" name="Education" type="text" ></div><div class="field"><label for="pfEmployer">Employer</label><input style="width:100%" id="pfEmployer" name="Employer" type="text" ></div><div class="field"><label for="pfTitle">Job title</label><input style="width:100%" id="pfTitle" name="Job title" type="text" ></div><div class="field"><label for="pfLinkedin">LinkedIn</label><input style="width:100%" id="pfLinkedin" name="LinkedIn" type="url" ></div><div class="field"><label for="pfBio">Biography</label><textarea id="pfBio" name="Biography" rows="4" style="width:100%;font:inherit"></textarea></div><div class="field"><label for="pfEmail">Contact email</label><input style="width:100%" id="pfEmail" name="Contact email" type="email" required></div><label><input type="checkbox" name="Please do not feature me on the public home page" value="Yes"> Please do not feature me on the public home page.</label><p>Profile picture: attach a photo to your email draft.</p><p class="panel-desc">This opens an email draft for staff review. Attach any images to the email before sending.</p><button class="btn-primary" type="submit">Prepare email for review</button></form></details>
         <div id="fellowsList" class="fellow-grid"></div>
       </section>
 
@@ -107,6 +108,7 @@
           <select id="eventLocation" class="select"><option value="">All locations</option></select>
         </div>
 
+        <details class="job-card" style="margin:0 0 20px"><summary style="cursor:pointer;font-weight:700">Suggest an event</summary><form id="eventSubmission" style="display:grid;gap:12px;margin-top:16px"><div class="field"><label for="evName">Event name</label><input style="width:100%" id="evName" name="Event name" type="text" required></div><div class="field"><label for="evLocation">Location</label><input style="width:100%" id="evLocation" name="Location" type="text" required></div><div class="field"><label for="evStart">Start date and time</label><input style="width:100%" id="evStart" name="Start date and time" type="datetime-local" required></div><div class="field"><label for="evEnd">End date and time</label><input style="width:100%" id="evEnd" name="End date and time" type="datetime-local" ></div><div class="field"><label for="evDesc">Description</label><textarea id="evDesc" name="Description" rows="4" style="width:100%;font:inherit"></textarea></div><div class="field"><label for="evLink">Registration link</label><input style="width:100%" id="evLink" name="Registration link" type="url" ></div><div class="field"><label for="evCost">Cost</label><input style="width:100%" id="evCost" name="Cost" type="text" ></div><div class="field"><label for="evHost">Host organization</label><input style="width:100%" id="evHost" name="Host organization" type="text" ></div><div class="field"><label for="evWebsite">Organization website</label><input style="width:100%" id="evWebsite" name="Organization website" type="url" ></div><div class="field"><label for="evDeadline">Registration deadline</label><input style="width:100%" id="evDeadline" name="Registration deadline" type="date" ></div><div class="field"><label for="evNotes">Other notes</label><textarea id="evNotes" name="Other notes" rows="4" style="width:100%;font:inherit"></textarea></div><p>Event image: attach an image to your email draft.</p><p class="panel-desc">This opens an email draft for staff review. Attach any images to the email before sending.</p><button class="btn-primary" type="submit">Prepare email for review</button></form></details>
         <div id="eventsList" class="card-grid"></div>
       </section>
 
@@ -133,5 +135,16 @@
   <script src="auth.js?v=6"></script>
   <script src="data.js?v=6"></script>
   <script src="dashboard.js?v=8"></script>
+<script>
+document.querySelectorAll("#profileSubmission, #eventSubmission").forEach(form => {
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const body = Array.from(data, ([key, value]) => key + ": " + value).join("\n");
+    const subject = form.id === "profileSubmission" ? "Fellow profile update" : "Event suggestion";
+    window.location.href = "mailto:info@eamorrisfellows.org?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+  });
+});
+</script>
 </body>
 </html>
