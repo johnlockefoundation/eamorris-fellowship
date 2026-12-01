@@ -1431,7 +1431,8 @@ html { scroll-behavior: smooth; }
   .site-nav.open { display: flex; }
   .site-nav > a { padding: 12px 0; border-bottom: 1px solid var(--line-soft); }
   .site-nav > a.btn-apply,
-  .site-nav > a.btn-ghost { width: 100%; justify-content: center; margin-top: 8px; }
+  .site-nav > a.btn-ghost { display: flex; align-items: center; width: 100%; justify-content: center; text-align: center; padding: 12px 20px; margin-top: 8px; }
+  .site-nav > a.btn-ghost { border: 1px solid var(--line); }
 }
 
 @media (max-width: 900px) {
