@@ -23,15 +23,16 @@
           <img class="app-logo" src="Stylesheet+Logos/EAMorris-Color-Horizontal.png" alt="EA Morris" />
         </a>
         <nav class="tabs" role="tablist">
-          <button class="tab active" data-tab="jobs" role="tab" aria-selected="true">
+          <button hidden class="tab" data-tab="jobs" role="tab" aria-selected="false">
             Jobs Board
           </button>
-          <button class="tab" data-tab="fellows" role="tab" aria-selected="false">
+          <button class="tab active" data-tab="fellows" role="tab" aria-selected="true">
             Fellow Directory
           </button>
           <button class="tab" data-tab="events" role="tab" aria-selected="false">
             Events
           </button>
+          <button class="tab" data-tab="cohort" role="tab" aria-selected="false">Current Cohort</button>
         </nav>
         <div class="header-actions">
           <button class="btn-ghost" id="logoutBtn">Sign out</button>
@@ -41,7 +42,7 @@
 
     <main class="app-main">
       <!-- ---------------- JOBS ---------------- -->
-      <section id="panel-jobs" class="panel active" role="tabpanel">
+      <section id="panel-jobs" hidden class="panel" role="tabpanel">
         <div class="panel-head">
           <div>
             <h2 class="panel-title">Curated opportunities</h2>
@@ -63,7 +64,7 @@
       </section>
 
       <!-- ---------------- FELLOWS ---------------- -->
-      <section id="panel-fellows" class="panel" role="tabpanel">
+      <section id="panel-fellows" class="panel active" role="tabpanel">
         <div class="panel-head">
           <div>
             <h2 class="panel-title">Fellow directory</h2>
@@ -109,6 +110,7 @@
         <div id="eventsList" class="card-grid"></div>
       </section>
 
+      <section id="panel-cohort" class="panel" role="tabpanel"><div class="panel-head"><h2 class="panel-title">Current Cohort</h2></div><article class="job-card"><h3>Program expectations</h3><p>Attend three mandatory retreats and four approved local forums, and complete a leadership project.</p><p><a href="index.html#calendar">View fellowship calendar</a></p></article></section>
       <p class="empty" id="emptyState" hidden>No matches found. Try clearing your filters.</p>
     </main>
 
@@ -130,6 +132,6 @@
   <script src="demo-data.js?v=8"></script>
   <script src="auth.js?v=6"></script>
   <script src="data.js?v=6"></script>
-  <script src="dashboard.js?v=7"></script>
+  <script src="dashboard.js?v=8"></script>
 </body>
 </html>
