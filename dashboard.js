@@ -125,6 +125,9 @@
     const f = state.eventFilters;
     const q = f.q.toLowerCase();
     const list = state.events.filter((e) => {
+      if (!e.event_date) return false;
+      const end = new Date(e.end_at || (/^\d{4}-\d{2}-\d{2}$/.test(e.event_date) ? e.event_date + "T23:59:59-05:00" : e.event_date));
+      if (!Number.isFinite(end.getTime()) || end < new Date()) return false;
       const hay = [e.title, e.company, e.description, e.location, (e.tags || []).join(" ")]
         .join(" ")
         .toLowerCase();
@@ -319,6 +322,7 @@
         $("#panel-jobs").classList.toggle("active", name === "jobs");
         $("#panel-fellows").classList.toggle("active", name === "fellows");
         $("#panel-events").classList.toggle("active", name === "events");
+        $("#panel-cohort").classList.toggle("active", name === "cohort");
         toggleEmpty(false);
         // Deep-link via hash so refreshes keep the tab.
         history.replaceState(null, "", "#" + name);
@@ -328,6 +332,8 @@
     const initial = (location.hash || "").replace("#", "");
     if (initial === "fellows") {
       document.querySelector('.tab[data-tab="fellows"]').click();
+    } else if (initial === "cohort") {
+      document.querySelector('.tab[data-tab="cohort"]').click();
     } else if (initial === "events") {
       document.querySelector('.tab[data-tab="events"]').click();
     }
@@ -420,9 +426,10 @@
       }
     });
 
-    renderJobs();
     renderEvents();
     renderFellows();
+    const active = document.querySelector(".tab.active");
+    if (active) active.click();
   }
 
   document.addEventListener("DOMContentLoaded", boot);
