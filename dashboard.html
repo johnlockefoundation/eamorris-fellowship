@@ -108,7 +108,7 @@
           <select id="eventLocation" class="select"><option value="">All locations</option></select>
         </div>
 
-        <details class="job-card" style="margin:0 0 20px"><summary style="cursor:pointer;font-weight:700">Suggest an event</summary><form id="eventSubmission" style="display:grid;gap:12px;margin-top:16px"><div class="field"><label for="evName">Event name</label><input style="width:100%" id="evName" name="Event name" type="text" required></div><div class="field"><label for="evLocation">Location</label><input style="width:100%" id="evLocation" name="Location" type="text" required></div><div class="field"><label for="evStart">Start date and time</label><input style="width:100%" id="evStart" name="Start date and time" type="datetime-local" required></div><div class="field"><label for="evEnd">End date and time</label><input style="width:100%" id="evEnd" name="End date and time" type="datetime-local" ></div><div class="field"><label for="evDesc">Description</label><textarea id="evDesc" name="Description" rows="4" style="width:100%;font:inherit"></textarea></div><div class="field"><label for="evLink">Registration link</label><input style="width:100%" id="evLink" name="Registration link" type="url" ></div><div class="field"><label for="evCost">Cost</label><input style="width:100%" id="evCost" name="Cost" type="text" ></div><div class="field"><label for="evHost">Host organization</label><input style="width:100%" id="evHost" name="Host organization" type="text" ></div><div class="field"><label for="evWebsite">Organization website</label><input style="width:100%" id="evWebsite" name="Organization website" type="url" ></div><div class="field"><label for="evDeadline">Registration deadline</label><input style="width:100%" id="evDeadline" name="Registration deadline" type="date" ></div><div class="field"><label for="evNotes">Other notes</label><textarea id="evNotes" name="Other notes" rows="4" style="width:100%;font:inherit"></textarea></div><p>Event image: attach an image to your email draft.</p><p class="panel-desc">This opens an email draft for staff review. Attach any images to the email before sending.</p><button class="btn-primary" type="submit">Prepare email for review</button></form></details>
+        <details class="job-card" style="margin:0 0 20px"><summary style="cursor:pointer;font-weight:700">Suggest an event</summary><form id="eventSubmission" style="display:grid;gap:12px;margin-top:16px"><div class="field"><label for="evName">Event name</label><input style="width:100%" id="evName" name="Event name" type="text" required></div><div class="field"><label for="evLocation">Location</label><input style="width:100%" id="evLocation" name="Location" type="text" required></div><div class="field"><label for="evStart">Start date and time</label><input style="width:100%" id="evStart" name="Start date and time" type="datetime-local" required></div><div class="field"><label for="evEnd">End date and time</label><input style="width:100%" id="evEnd" name="End date and time" type="datetime-local" ></div><div class="field"><label for="evDesc">Description</label><textarea id="evDesc" name="Description" rows="4" style="width:100%;font:inherit"></textarea></div><div class="field"><label for="evLink">Registration link</label><input style="width:100%" id="evLink" name="Registration link" type="url" ></div><div class="field"><label for="evCost">Cost</label><input style="width:100%" id="evCost" name="Cost" type="text" ></div><div class="field"><label for="evHost">Host organization</label><input style="width:100%" id="evHost" name="Host organization" type="text" ></div><div class="field"><label for="evWebsite">Organization website</label><input style="width:100%" id="evWebsite" name="Organization website" type="url" ></div><div class="field"><label for="evDeadline">Registration deadline</label><input style="width:100%" id="evDeadline" name="Registration deadline" type="date" ></div><div class="field"><label for="evNotes">Other notes</label><textarea id="evNotes" name="Other notes" rows="4" style="width:100%;font:inherit"></textarea></div><div class="field"><label for="evImage">Event image URL (optional)</label><input style="width:100%" id="evImage" type="url"></div><p class="panel-desc">Your submission will be reviewed by fellowship staff before publication. Times are interpreted in your device’s time zone.</p><p id="eventStatus" role="status" aria-live="polite"></p><button class="btn-primary" type="submit">Submit event</button></form></details>
         <div id="eventsList" class="card-grid"></div>
       </section>
 
@@ -136,14 +136,30 @@
   <script src="data.js?v=6"></script>
   <script src="dashboard.js?v=8"></script>
 <script>
-document.querySelectorAll("#eventSubmission").forEach(form => {
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    const data = new FormData(form);
-    const body = Array.from(data, ([key, value]) => key + ": " + value).join("\n");
-    const subject = form.id === "profileSubmission" ? "Fellow profile update" : "Event suggestion";
-    window.location.href = "mailto:info@eamorrisfellows.org?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-  });
+document.getElementById("eventSubmission").addEventListener("submit", async function(event) {
+  event.preventDefault();
+  const button = this.querySelector('button[type="submit"]');
+  const status = document.getElementById("eventStatus");
+  const val = id => document.getElementById(id).value.trim();
+  if (!window.EAM || !EAM.live || !EAM.supabase) { status.textContent = "Submissions are unavailable in demo mode."; return; }
+  if (val("evEnd") && val("evEnd") < val("evStart")) { status.textContent = "End time must be after start time."; return; }
+  button.disabled = true;
+  status.textContent = "Submitting...";
+  try {
+    const {error} = await EAM.supabase.from("event_submissions").insert({
+      title: val("evName"), location: val("evLocation"), starts_at: new Date(val("evStart")).toISOString(),
+      ends_at: val("evEnd") ? new Date(val("evEnd")).toISOString() : null,
+      description: val("evDesc"), registration_url: val("evLink"), cost: val("evCost"),
+      host_organization: val("evHost"), organization_url: val("evWebsite"),
+      registration_deadline: val("evDeadline") || null, notes: val("evNotes"), image_url: val("evImage")
+    });
+    if (error) throw error;
+    this.reset();
+    status.textContent = "Event submitted successfully for staff review.";
+  } catch (error) {
+    console.error("Event submission failed", error.message);
+    status.textContent = "Unable to submit your event. Please try again.";
+  } finally { button.disabled = false; }
 });
 document.getElementById("profileSubmission").addEventListener("submit", async function(event) {
   event.preventDefault();
