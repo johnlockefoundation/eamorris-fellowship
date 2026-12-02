@@ -8,7 +8,7 @@
  */
 (function () {
   const $ = (sel) => document.querySelector(sel);
-  const PAGE_SIZE = 24;
+  const PAGE_SIZE = 3;
 
   const state = { all: [], filtered: [], shown: 0, q: "", year: "" };
 
@@ -168,8 +168,9 @@
       return;
     }
 
-    state.all = fellows;
     renderStats(fellows);
+    // Temporary front-end selection; consent-based selection will be wired separately.
+    state.all = fellows.filter(f => f.bio && f.bio.trim()).slice(0, 3);
 
     // Class-year filter
     const years = Array.from(new Set(fellows.map((f) => f.cohort_year).filter(Boolean)))
