@@ -85,7 +85,7 @@
           <select id="fellowLocation" class="select"><option value="">All locations</option></select>
         </div>
 
-        <details class="job-card" style="margin:0 0 20px"><summary style="cursor:pointer;font-weight:700">Submit or update your profile</summary><form id="profileSubmission" style="display:grid;gap:12px;margin-top:16px"><div class="field"><label for="pfName">Full name</label><input style="width:100%" id="pfName" name="Full name" type="text" required></div><div class="field"><label for="pfYear">Cohort year</label><input style="width:100%" id="pfYear" name="Cohort year" type="number" required></div><div class="field"><label for="pfIndustry">Industry</label><select class="select" id="pfIndustry" name="Industry"><option value="">Select industry</option><option>Business</option><option>Education</option><option>Finance</option><option>Government</option><option>Healthcare</option><option>Law</option><option>Nonprofit</option><option>Technology</option><option>Other</option></select></div><div class="field"><label for="pfLocation">Location</label><input style="width:100%" id="pfLocation" name="Location" type="text" ></div><div class="field"><label for="pfEducation">Education</label><input style="width:100%" id="pfEducation" name="Education" type="text" ></div><div class="field"><label for="pfEmployer">Employer</label><input style="width:100%" id="pfEmployer" name="Employer" type="text" ></div><div class="field"><label for="pfTitle">Job title</label><input style="width:100%" id="pfTitle" name="Job title" type="text" ></div><div class="field"><label for="pfLinkedin">LinkedIn</label><input style="width:100%" id="pfLinkedin" name="LinkedIn" type="url" ></div><div class="field"><label for="pfBio">Biography</label><textarea id="pfBio" name="Biography" rows="4" style="width:100%;font:inherit"></textarea></div><div class="field"><label for="pfEmail">Contact email</label><input style="width:100%" id="pfEmail" name="Contact email" type="email" required></div><label><input type="checkbox" name="Please do not feature me on the public home page" value="Yes"> Please do not feature me on the public home page.</label><p>Profile picture: attach a photo to your email draft.</p><p class="panel-desc">This opens an email draft for staff review. Attach any images to the email before sending.</p><button class="btn-primary" type="submit">Prepare email for review</button></form></details>
+        <details class="job-card" style="margin:0 0 20px"><summary style="cursor:pointer;font-weight:700">Submit or update your profile</summary><form id="profileSubmission" style="display:grid;gap:12px;margin-top:16px"><div class="field"><label for="pfName">Full name</label><input style="width:100%" id="pfName" name="Full name" type="text" required></div><div class="field"><label for="pfYear">Cohort year</label><input style="width:100%" id="pfYear" name="Cohort year" type="number" min="2000" max="2100" required></div><div class="field"><label for="pfIndustry">Industry</label><select class="select" id="pfIndustry" name="Industry"><option value="">Select industry</option><option>Business</option><option>Education</option><option>Finance</option><option>Government</option><option>Healthcare</option><option>Law</option><option>Nonprofit</option><option>Technology</option><option>Other</option></select></div><div class="field"><label for="pfLocation">Location</label><input style="width:100%" id="pfLocation" name="Location" type="text" ></div><div class="field"><label for="pfEducation">Education</label><input style="width:100%" id="pfEducation" name="Education" type="text" ></div><div class="field"><label for="pfEmployer">Employer</label><input style="width:100%" id="pfEmployer" name="Employer" type="text" ></div><div class="field"><label for="pfTitle">Job title</label><input style="width:100%" id="pfTitle" name="Job title" type="text" ></div><div class="field"><label for="pfLinkedin">LinkedIn</label><input style="width:100%" id="pfLinkedin" name="LinkedIn" type="url" ></div><div class="field"><label for="pfBio">Biography</label><textarea id="pfBio" name="Biography" rows="4" style="width:100%;font:inherit"></textarea></div><div class="field"><label for="pfEmail">Contact email</label><input style="width:100%" id="pfEmail" name="Contact email" type="email" required></div><label><input type="checkbox" name="Please do not feature me on the public home page" value="Yes"> Please do not feature me on the public home page.</label><div class="field"><label for="pfPhoto">Profile picture URL (optional)</label><input style="width:100%" id="pfPhoto" type="url" placeholder="https://..."></div><p class="panel-desc">Your submission will be reviewed by fellowship staff before publication.</p><p id="profileStatus" role="status" aria-live="polite"></p><button class="btn-primary" type="submit">Submit profile update</button></form></details>
         <div id="fellowsList" class="fellow-grid"></div>
       </section>
 
@@ -136,7 +136,7 @@
   <script src="data.js?v=6"></script>
   <script src="dashboard.js?v=8"></script>
 <script>
-document.querySelectorAll("#profileSubmission, #eventSubmission").forEach(form => {
+document.querySelectorAll("#eventSubmission").forEach(form => {
   form.addEventListener("submit", event => {
     event.preventDefault();
     const data = new FormData(form);
@@ -144,6 +144,37 @@ document.querySelectorAll("#profileSubmission, #eventSubmission").forEach(form =
     const subject = form.id === "profileSubmission" ? "Fellow profile update" : "Event suggestion";
     window.location.href = "mailto:info@eamorrisfellows.org?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
   });
+});
+document.getElementById("profileSubmission").addEventListener("submit", async function(event) {
+  event.preventDefault();
+  const button = this.querySelector('button[type="submit"]');
+  const status = document.getElementById("profileStatus");
+  const val = id => document.getElementById(id).value.trim();
+  if (!window.EAM || !EAM.live || !EAM.supabase) {
+    status.textContent = "Submissions are unavailable in demo mode.";
+    return;
+  }
+  button.disabled = true;
+  status.textContent = "Submitting...";
+  try {
+    const {error} = await EAM.supabase.from("profile_updates").insert({
+      full_name: val("pfName"), cohort_year: Number(val("pfYear")),
+      industry: val("pfIndustry"), location: val("pfLocation"),
+      education: val("pfEducation"), employer: val("pfEmployer"),
+      job_title: val("pfTitle"), linkedin_url: val("pfLinkedin"),
+      bio: val("pfBio"), contact_email: val("pfEmail"),
+      do_not_feature: this.querySelector('input[type="checkbox"]').checked,
+      photo_url: val("pfPhoto")
+    });
+    if (error) throw error;
+    this.reset();
+    status.textContent = "Profile update submitted successfully for staff review.";
+  } catch (error) {
+    console.error("Profile submission failed", error.message);
+    status.textContent = "Unable to submit your update. Please try again.";
+  } finally {
+    button.disabled = false;
+  }
 });
 </script>
 </body>
